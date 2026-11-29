@@ -3,9 +3,10 @@
 Let your AI agent build and install your website widgets.
 
 [StellaFrame](https://stellaframe.com) makes embeddable widgets for any
-website: Google reviews, an Instagram feed, a YouTube gallery, an audio
-player, an FAQ, a WhatsApp chat button, a countdown timer and a class
-schedule. This is the documentation for its remote
+website: Google reviews, testimonials, an Instagram feed, a YouTube
+gallery, an audio player, an FAQ, a WhatsApp chat button, chat buttons for
+every channel, a countdown timer, a class schedule and an event calendar.
+This is the documentation for its remote
 [MCP](https://modelcontextprotocol.io) server. Connect Claude, Claude Code,
 Cursor or another AI agent, sign in with your StellaFrame account, and ask
 for the widget you want in plain words.
