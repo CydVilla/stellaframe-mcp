@@ -108,7 +108,7 @@ gives you the embed code and the steps to follow.
 | `create_widget` | Creates a widget, within your plan's limits, and returns a preview link | Write |
 | `update_widget` | Changes a widget's settings and returns a preview link | Write |
 | `delete_widget` | Deletes a widget | Write, destructive |
-| `get_install_instructions` | Returns the embed code, steps for a coding agent and steps for each site builder | Read |
+| `get_install_instructions` | Returns the embed code, steps for a coding agent and steps for each site builder, Lovable included | Read |
 | `get_upgrade_link` | Returns a link you open yourself to upgrade. The agent charges nothing | Read |
 | `get_narration_help` | Help with making and hosting an audio file for the audio player | Read |
 | `start_upload` | Starts uploading an audio file or a track cover to an audio player: checks the name and size, and returns a link to send the file to, good for 15 minutes | Write |
@@ -184,7 +184,9 @@ count as a widget view.
   free for 14 days, once. You start it yourself from the widgets page of your
   dashboard; a card is taken at the start, and if you cancel on Plan & billing
   before the 14 days end, nothing is charged. The agent cannot start it.
-  `get_widget` tells the agent about it when a Free widget is paused.
+  `get_widget`, `get_account` (as `proTrialAvailable`) and `get_upgrade_link`
+  tell the agent about it only when your account can still take the trial and
+  a Free widget has run out of views, which is when the dashboard offers it.
 - An agent works within your plan exactly as the dashboard does. If you ask
   for more than your plan allows, the agent says so and can give you an
   upgrade link. Only you can upgrade. On Free the agent keeps the "Powered
@@ -204,11 +206,16 @@ preview link is never a view.
 
 `get_install_instructions` gives the embed code, which is two lines. An agent
 that can edit your site's code adds them itself. For Squarespace, Wix,
-WordPress, Shopify and Webflow it gives you the steps, and says where the
-platform needs a paid plan to run scripts. Other sites, and frameworks such as
-React, use the plain HTML steps. If the text under a widget jumps when it
-appears, the Embed window of your dashboard has a "Reserve space" option that
-holds the room, free on every plan.
+WordPress, Shopify, Webflow and Lovable it gives you the steps, and says where
+the platform needs a paid plan to run scripts. On Lovable, the prompt works on
+Lovable's Free plan, because you paste it into Lovable's chat; editing the
+code yourself needs a paid Lovable plan. Other sites, and frameworks such as
+React, use the plain HTML steps. A widget added to a page after it loads, as
+in a single-page app, is drawn on its own; no extra call is needed. Widgets
+load lazily by default, so one far down the page records no view, and shows
+as installed but not yet seen, until a visitor scrolls to it. If the text under
+a widget jumps when it appears, the Embed window of your dashboard has a
+"Reserve space" option that holds the room, free on every plan.
 
 ## Uploading audio files
 
