@@ -73,6 +73,8 @@ screen asks whether to allow it.
 - List your widgets, read their settings and see whether a page has shown
   them this month
 - Look up what each kind of widget needs and which settings it takes
+- Add audio files and covers to your audio player, if the agent can read the
+  file on your computer and send it (see "Uploading audio files")
 - Find your business on Google for a reviews widget
 - Check the Instagram account or Google business with you first, and give you
   a link to preview a widget before it is installed
@@ -109,10 +111,39 @@ gives you the embed code and the steps to follow.
 | `get_install_instructions` | Returns the embed code, steps for a coding agent and steps for each site builder | Read |
 | `get_upgrade_link` | Returns a link you open yourself to upgrade. The agent charges nothing | Read |
 | `get_narration_help` | Help with making and hosting an audio file for the audio player | Read |
+| `start_upload` | Starts uploading an audio file or a track cover to an audio player: checks the name and size, and returns a link to send the file to, good for 15 minutes | Write |
+| `finish_upload` | Checks the file that was sent and adds it to the audio player as a track, or as the file or cover of an existing track | Write |
 | `send_feedback` | Passes a request or a problem to StellaFrame | Write |
+
+That is 13 tools, and 15 on an account whose editor offers uploading, which
+adds `start_upload` and `finish_upload`.
 
 Every tool declares its MCP annotations (a title, and whether it is
 read-only or destructive), so an agent can ask before it changes anything.
+
+## Widgets your agent can build
+
+| Kind | What visitors see | What the agent needs from you |
+| --- | --- | --- |
+| Google reviews | Your Google reviews as a carousel, grid, list or a small rating badge | Your business: the agent searches Google and you pick it |
+| Instagram feed | A public account's posts as a grid or slider, with a popup viewer | The account's username (it must be public) |
+| YouTube gallery | A channel's or playlist's latest videos, or up to 50 videos you choose, in a player on the page | A channel, playlist or video links |
+| Audio player | A playlist player for music, podcasts or narration | Audio files or direct https links to them |
+| FAQ | Questions that expand to their answers, with search-engine markup and an optional search box | The questions and answers |
+| WhatsApp chat button | A floating button that opens a WhatsApp chat | The WhatsApp number, with country code |
+| Chat buttons | A floating menu of up to 12 ways to reach you: WhatsApp, Messenger, Instagram, Telegram, Viber, phone, text, email or a link | The channels you use |
+| Testimonials | Customer quotes as a carousel, grid or list | The quotes, in your customers' own words |
+| Event calendar | One-off events as a list, cards or a month calendar, with "Add to calendar" | The events, and the venue's time zone |
+| Countdown timer | Days, hours, minutes and seconds to a date | The date, and its time zone |
+| Class schedule | Upcoming classes from a weekly timetable, with an "Add to calendar" feed | The timetable, and the venue's time zone |
+
+Every widget also takes a theme, an accent color, rounded corners and a
+language for its own buttons and labels (English, Dutch, French, German,
+Spanish, Italian or Portuguese). The agent asks `get_widget_options` for the
+settings of each kind. On every plan you can leave out a single review,
+Instagram post or YouTube video. Widgets load as a visitor scrolls near them,
+so the page loads first; this is on by default and can be turned off per
+widget.
 
 ## Example prompts
 
@@ -121,6 +152,9 @@ read-only or destructive), so an agent can ask before it changes anything.
 - "Put a WhatsApp chat button on every page of this site."
 - "Change my Instagram feed to three columns and match the site's brand color."
 - "Which of my widgets are live on a page this month?"
+- "Add this recording to my audio player." (an agent that can read the file,
+  such as Claude Code)
+- "Show my opening hours on the WhatsApp button." (Pro)
 - "Tell StellaFrame I want a widget it does not have yet."
 
 ## Preview before you install
@@ -135,12 +169,67 @@ count as a widget view.
 
 - Connecting an agent needs no upgrade. It works on the Free plan.
 - Free: 1 widget of any type, 300 widget views a month, and a "Powered by
-  StellaFrame" line under the widget.
+  StellaFrame" line under the widget. A Free widget shows up to 25 reviews,
+  posts, tracks, questions, testimonials, events or classes, 9 YouTube
+  videos, 3 chat channels, and a schedule 14 days ahead. You can keep 100 MB
+  of uploaded audio.
 - Pro: $5/mo for up to 3 widgets, 100,000 views a month each and no
-  "Powered by" line. Each extra $5/mo adds 3 more widgets.
+  "Powered by" line. Pro shows everything with no caps, adds custom CSS, full
+  insights (peak hours, top posts and questions, CSV export), the countdown's
+  per-visitor, repeating and pinned modes, and opening hours for the WhatsApp
+  button and chat buttons. You can keep 5 GB of uploaded audio. Each extra
+  $5/mo adds 3 more widgets and another 5 GB.
+- Every plan sees views by day and clicks.
+- A Free account that runs a widget out of its monthly views is offered Pro
+  free for 14 days, once. You start it yourself from the widgets page of your
+  dashboard; a card is taken at the start, and if you cancel on Plan & billing
+  before the 14 days end, nothing is charged. The agent cannot start it.
+  `get_widget` tells the agent about it when a Free widget is paused.
 - An agent works within your plan exactly as the dashboard does. If you ask
   for more than your plan allows, the agent says so and can give you an
-  upgrade link. Only you can upgrade.
+  upgrade link. Only you can upgrade. On Free the agent keeps the "Powered
+  by" line and does not hide it.
+
+## How views are counted
+
+A view is counted when a visitor has actually seen the widget: enough of it on
+screen for a moment, in a visible tab. A floating button counts once it has
+appeared. It is once per widget per page load. Until 1 December 2026 a view
+was counted whenever a page with the widget loaded, so numbers from before
+that day are higher for the same traffic. Nothing got worse for your site:
+the count is stricter, so your monthly allowance lasts longer. Opening a
+preview link is never a view.
+
+## Installing
+
+`get_install_instructions` gives the embed code, which is two lines. An agent
+that can edit your site's code adds them itself. For Squarespace, Wix,
+WordPress, Shopify and Webflow it gives you the steps, and says where the
+platform needs a paid plan to run scripts. Other sites, and frameworks such as
+React, use the plain HTML steps. If the text under a widget jumps when it
+appears, the Embed window of your dashboard has a "Reserve space" option that
+holds the room, free on every plan.
+
+## Uploading audio files
+
+An agent that can read a file on your computer and send HTTP requests, such as
+Claude Code, can add audio to your audio player with `start_upload` and
+`finish_upload`. It works on every plan.
+
+1. `start_upload` checks the file's name and size and returns a link to send
+   the file to. The link works for 15 minutes, takes exactly that one file,
+   and is the only thing the agent is given.
+2. The agent sends the file to that link.
+3. `finish_upload` checks the file's first bytes, so a renamed file is
+   refused, and adds it to the player.
+
+- Audio: MP3, M4A, AAC, WAV, FLAC, OGG or WebM, up to 100 MB a file. A track
+  cover: JPEG, PNG, WebP or GIF, up to 5 MB.
+- Storage: 100 MB on Free, 5 GB per Pro pack.
+- An agent that cannot read your files, such as most chat apps, tells you to
+  drag the file into the widget's editor instead. StellaFrame never fetches a
+  file from a link you give the agent.
+- An account can start 30 uploads and finish 120 an hour.
 
 ## Privacy and security
 
@@ -169,6 +258,7 @@ Full details: [privacy policy](https://stellaframe.com/privacy) and
 - An account gets 10 Instagram lookups an hour that reach Instagram. Lookups
   of an account one of your widgets already shows are not counted.
 - A preview link works for 24 hours.
+- A link to send an uploaded file to works for 15 minutes.
 - One upgrade link per 30 minutes. It is reused if you ask again.
 
 ## Support
