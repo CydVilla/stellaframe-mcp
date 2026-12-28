@@ -168,25 +168,30 @@ count as a widget view.
 ## Plans
 
 - Connecting an agent needs no upgrade. It works on the Free plan.
-- Free: 1 widget of any type, 300 widget views a month, and a "Powered by
+- Free: 1 live widget of any type, 300 widget views a month, and a "Powered by
   StellaFrame" line under the widget. A Free widget shows up to 25 reviews,
   posts, tracks, questions, testimonials, events or classes, 9 YouTube
   videos, 3 chat channels, and a schedule 14 days ahead. You can keep 100 MB
-  of uploaded audio.
-- Pro: $5/mo for up to 3 widgets, 100,000 views a month each and no
-  "Powered by" line. Pro shows everything with no caps, adds custom CSS, full
-  insights (peak hours, top posts and questions, CSV export), the countdown's
-  per-visitor, repeating and pinned modes, and opening hours for the WhatsApp
-  button and chat buttons. You can keep 5 GB of uploaded audio. Each extra
-  $5/mo adds 3 more widgets and another 5 GB.
+  of uploaded audio. You can also set up a second widget in the dashboard and
+  see it there before you pay; it goes on your website once you are on Pro.
+- Pro: $5/mo for up to 3 widgets, with 100,000 views a month for each, and
+  you can turn off the "Powered by" line. A Pro widget can show more than the
+  Free numbers above, with class schedules up to 60 days ahead, and up to 10
+  Google locations in one reviews widget or 5 Instagram accounts in one feed.
+  Pro also adds custom CSS, full insights (busiest hours, most-clicked posts
+  and questions, CSV download), the countdown's per-visitor, repeating and
+  pinned modes, and opening hours and page rules for the WhatsApp button and
+  chat buttons. You can keep 5 GB of uploaded audio. Each extra $5/mo adds 3
+  more widgets and another 5 GB.
 - Every plan sees views by day and clicks.
-- A Free account that runs a widget out of its monthly views is offered Pro
-  free for 14 days, once. You start it yourself from the widgets page of your
-  dashboard; a card is taken at the start, and if you cancel on Plan & billing
-  before the 14 days end, nothing is charged. The agent cannot start it.
-  `get_widget`, `get_account` (as `proTrialAvailable`) and `get_upgrade_link`
-  tell the agent about it only when your account can still take the trial and
-  a Free widget has run out of views, which is when the dashboard offers it.
+- The dashboard offers a Free account Pro free for 14 days, once, when a
+  widget comes close to its monthly views or uses them up, or when you want a
+  second widget to go live. You start it yourself in the dashboard; the agent
+  cannot start it. A card is taken at the start. After the trial it is $5 a
+  month, and if you cancel on Plan & billing before the 14 days end, nothing
+  is charged. `get_account` (as `proTrialAvailable`), `get_widget` and
+  `get_upgrade_link` tell the agent about it only while the dashboard offers
+  it to your account.
 - An agent works within your plan exactly as the dashboard does. If you ask
   for more than your plan allows, the agent says so and can give you an
   upgrade link. Only you can upgrade. On Free the agent keeps the "Powered
