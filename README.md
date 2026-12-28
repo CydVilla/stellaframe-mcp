@@ -128,7 +128,7 @@ read-only or destructive), so an agent can ask before it changes anything.
 | Google reviews | Your Google reviews as a carousel, grid, list or a small rating badge | Your business: the agent searches Google and you pick it |
 | Instagram feed | A public account's posts as a grid or slider, with a popup viewer | The account's username (it must be public) |
 | YouTube gallery | A channel's or playlist's latest videos, or up to 50 videos you choose, in a player on the page | A channel, playlist or video links |
-| Audio player | A playlist player for music, podcasts or narration | Audio files or direct https links to them |
+| Audio player | A playlist player for music, podcasts or narration | Audio files, direct https links to them, or links to SoundCloud tracks and playlists |
 | FAQ | Questions that expand to their answers, with search-engine markup and an optional search box | The questions and answers |
 | WhatsApp chat button | A floating button that opens a WhatsApp chat | The WhatsApp number, with country code |
 | Chat buttons | A floating menu of up to 12 ways to reach you: WhatsApp, Messenger, Instagram, Telegram, Viber, phone, text, email or a link | The channels you use |
