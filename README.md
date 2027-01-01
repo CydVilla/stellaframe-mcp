@@ -5,7 +5,8 @@ Let your AI agent build and install your website widgets.
 [StellaFrame](https://stellaframe.com) makes embeddable widgets for any
 website: Google reviews, testimonials, an Instagram feed, a YouTube
 gallery, an audio player, an FAQ, a WhatsApp chat button, chat buttons for
-every channel, a countdown timer, a class schedule and an event calendar.
+every channel, a countdown timer, a class schedule, an event calendar and a
+PDF viewer.
 This is the documentation for its remote
 [MCP](https://modelcontextprotocol.io) server. Connect Claude, Claude Code,
 Cursor or another AI agent, sign in with your StellaFrame account, and ask
@@ -73,8 +74,9 @@ screen asks whether to allow it.
 - List your widgets, read their settings and see whether a page has shown
   them this month
 - Look up what each kind of widget needs and which settings it takes
-- Add audio files and covers to your audio player, if the agent can read the
-  file on your computer and send it (see "Uploading audio files")
+- Add audio files and covers to your audio player, and PDFs to your PDF
+  viewer, if the agent can read the file on your computer and send it (see
+  "Uploading files")
 - Find your business on Google for a reviews widget
 - Check the Instagram account or Google business with you first, and give you
   a link to preview a widget before it is installed
@@ -111,8 +113,8 @@ gives you the embed code and the steps to follow.
 | `get_install_instructions` | Returns the embed code, steps for a coding agent and steps for each site builder, Lovable included | Read |
 | `get_upgrade_link` | Returns a link you open yourself to upgrade. The agent charges nothing | Read |
 | `get_narration_help` | Help with making and hosting an audio file for the audio player | Read |
-| `start_upload` | Starts uploading an audio file or a track cover to an audio player: checks the name and size, and returns a link to send the file to, good for 15 minutes | Write |
-| `finish_upload` | Checks the file that was sent and adds it to the audio player as a track, or as the file or cover of an existing track | Write |
+| `start_upload` | Starts uploading an audio file or a track cover to an audio player, or a PDF to a PDF viewer: checks the name and size, and returns a link to send the file to, good for 15 minutes | Write |
+| `finish_upload` | Checks the file that was sent and adds it to the PDF viewer, or to the audio player as a track or as the file or cover of an existing track | Write |
 | `send_feedback` | Passes a request or a problem to StellaFrame | Write |
 
 That is 13 tools, and 15 on an account whose editor offers uploading, which
@@ -136,6 +138,7 @@ read-only or destructive), so an agent can ask before it changes anything.
 | Event calendar | One-off events as a list, cards or a month calendar, with "Add to calendar" | The events, and the venue's time zone |
 | Countdown timer | Days, hours, minutes and seconds to a date | The date, and its time zone |
 | Class schedule | Upcoming classes from a weekly timetable, with an "Add to calendar" feed | The timetable, and the venue's time zone |
+| PDF viewer | A menu, price list or brochure to read on the page, with zoom and full screen, or a grid or list of PDFs | A PDF file, or a direct https link to one on your own site or in Dropbox |
 
 Every widget also takes a theme, an accent color, rounded corners and a
 language for its own buttons and labels (English, Dutch, French, German,
@@ -154,6 +157,7 @@ widget.
 - "Which of my widgets are live on a page this month?"
 - "Add this recording to my audio player." (an agent that can read the file,
   such as Claude Code)
+- "Put our menu PDF on the menu page."
 - "Show my opening hours on the WhatsApp button." (Pro)
 - "Tell StellaFrame I want a widget it does not have yet."
 
@@ -171,18 +175,20 @@ count as a widget view.
 - Free: 1 live widget of any type, 300 widget views a month, and a "Powered by
   StellaFrame" line under the widget. A Free widget shows up to 25 reviews,
   posts, tracks, questions, testimonials, events or classes, 9 YouTube
-  videos, 3 chat channels, and a schedule 14 days ahead. You can keep 100 MB
-  of uploaded audio. You can also set up a second widget in the dashboard and
-  see it there before you pay; it goes on your website once you are on Pro.
+  videos, 3 chat channels, 1 PDF in a PDF viewer, and a schedule 14 days
+  ahead. You can keep 100 MB of uploaded audio and PDFs. You can also set up a
+  second widget in the dashboard and see it there before you pay; it goes on
+  your website once you are on Pro.
 - Pro: $5/mo for up to 3 widgets, with 100,000 views a month for each, and
   you can turn off the "Powered by" line. A Pro widget can show more than the
   Free numbers above, with class schedules up to 60 days ahead, and up to 10
-  Google locations in one reviews widget or 5 Instagram accounts in one feed.
+  Google locations in one reviews widget, 5 Instagram accounts in one feed or
+  10 PDFs in one PDF viewer.
   Pro also adds custom CSS, full insights (busiest hours, most-clicked posts
   and questions, CSV download), the countdown's per-visitor, repeating and
   pinned modes, and opening hours and page rules for the WhatsApp button and
-  chat buttons. You can keep 5 GB of uploaded audio. Each extra $5/mo adds 3
-  more widgets and another 5 GB.
+  chat buttons. You can keep 5 GB of uploaded audio and PDFs. Each extra $5/mo
+  adds 3 more widgets and another 5 GB.
 - Every plan sees views by day and clicks.
 - The dashboard offers a Free account Pro free for 14 days, once, when a
   widget comes close to its monthly views or uses them up, or when you want a
@@ -222,25 +228,38 @@ as installed but not yet seen, until a visitor scrolls to it. If the text under
 a widget jumps when it appears, the Embed window of your dashboard has a
 "Reserve space" option that holds the room, free on every plan.
 
-## Uploading audio files
+## Uploading files
 
 An agent that can read a file on your computer and send HTTP requests, such as
-Claude Code, can add audio to your audio player with `start_upload` and
-`finish_upload`. It works on every plan.
+Claude Code, can add audio to your audio player and PDFs to your PDF viewer
+with `start_upload` and `finish_upload`. It works on every plan.
 
-1. `start_upload` checks the file's name and size and returns a link to send
-   the file to. The link works for 15 minutes, takes exactly that one file,
-   and is the only thing the agent is given.
+1. `start_upload` checks the file's name and size and returns an upload id, and
+   a link to send the file to with the headers it needs. The link works for 15
+   minutes and only for a file of that size and type. It gives no access to
+   your other files.
 2. The agent sends the file to that link.
-3. `finish_upload` checks the file's first bytes, so a renamed file is
-   refused, and adds it to the player.
+3. `finish_upload` takes the upload id and the widget id, checks that the
+   file's first bytes match its type, and adds it to the widget.
 
 - Audio: MP3, M4A, AAC, WAV, FLAC, OGG or WebM, up to 100 MB a file. A track
-  cover: JPEG, PNG, WebP or GIF, up to 5 MB.
-- Storage: 100 MB on Free, 5 GB per Pro pack.
+  cover: JPEG, PNG, WebP or GIF, up to 5 MB. A PDF: up to 20 MB.
+- Storage: 100 MB on Free, 5 GB per Pro pack, shared by audio, covers and PDFs.
+- Anyone who can see a PDF viewer can open its PDFs, so do not add private
+  documents. Only the start of a PDF is checked when it is uploaded: open the
+  preview link to see that it shows.
+- A PDF viewer keeps up to 10 PDFs on every plan. Free shows the first one, on
+  your site and in the preview; Pro shows them all.
 - An agent that cannot read your files, such as most chat apps, tells you to
   drag the file into the widget's editor instead. StellaFrame never fetches a
-  file from a link you give the agent.
+  file from a link you give the agent: your visitors' browsers load it from
+  where it is.
+- A link to a PDF on another website than the page it is shown on works only
+  if that website lets others read its files. If it does not, upload the PDF.
+  Links from Google Drive, OneDrive, iCloud, Canva, Issuu and Scribd do not
+  work.
+- An audio player can also fill itself from your podcast. You connect the
+  podcast in the widget's editor; the agent cannot.
 - An account can start 30 uploads and finish 120 an hour.
 
 ## Privacy and security
