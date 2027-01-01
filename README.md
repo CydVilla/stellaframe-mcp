@@ -234,25 +234,28 @@ An agent that can read a file on your computer and send HTTP requests, such as
 Claude Code, can add audio to your audio player and PDFs to your PDF viewer
 with `start_upload` and `finish_upload`. It works on every plan.
 
-1. `start_upload` checks the file's name and size and returns a link to send
-   the file to. The link works for 15 minutes, takes exactly that one file,
-   and is the only thing the agent is given.
+1. `start_upload` checks the file's name and size and returns an upload id, and
+   a link to send the file to with the headers it needs. The link works for 15
+   minutes and only for a file of that size and type. It gives no access to
+   your other files.
 2. The agent sends the file to that link.
-3. `finish_upload` checks the file's first bytes, so a renamed file is
+3. `finish_upload` takes the upload id, checks the file's first bytes, so a renamed file is
    refused, and adds it to the widget.
 
 - Audio: MP3, M4A, AAC, WAV, FLAC, OGG or WebM, up to 100 MB a file. A track
   cover: JPEG, PNG, WebP or GIF, up to 5 MB. A PDF: up to 20 MB.
-- Storage: 100 MB on Free, 5 GB per Pro pack, shared by audio and PDFs.
+- Storage: 100 MB on Free, 5 GB per Pro pack, shared by audio, covers and PDFs.
 - Anyone who can see a PDF viewer can open its PDFs, so do not add private
   documents. Only the start of a PDF is checked when it is uploaded: open the
   preview link to see that it shows.
+- A PDF viewer keeps up to 10 PDFs on every plan. Free shows the first one, on
+  your site and in the preview; Pro shows them all.
 - An agent that cannot read your files, such as most chat apps, tells you to
   drag the file into the widget's editor instead. StellaFrame never fetches a
   file from a link you give the agent: your visitors' browsers load it from
   where it is.
-- A PDF link works only if the website it is on lets other websites read its
-  files. If it does not, upload the PDF. Links from Google Drive, OneDrive,
+- A link to a PDF on another website than the page it is shown on works only
+  if that website lets others read its files. If it does not, upload the PDF. Links from Google Drive, OneDrive,
   iCloud, Canva, Issuu and Scribd do not work.
 - An audio player can also fill itself from your podcast. You connect the
   podcast in the widget's editor; the agent cannot.
